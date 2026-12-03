@@ -51,6 +51,9 @@ const encodeLiteralPathSegment = (segment: string) =>
 function resolvePathSegment(segment: string, pathParams: Map<string, string>) {
 	const pathParam = pathParams.get(segment);
 	if (pathParam === undefined) {
+		if (segment.startsWith(":") && segment.length > 1) {
+			throw new TypeError(`Missing path parameter: ${segment}`);
+		}
 		return encodeLiteralPathSegment(segment);
 	}
 	if (isReservedPathSegment(pathParam)) {
@@ -65,11 +68,16 @@ function getPathParams(path: string, params: BetterFetchOption["params"]) {
 		if (Array.isArray(params)) {
 			const paramPaths = path.split("/").filter((p) => p.startsWith(":"));
 			for (const [index, key] of paramPaths.entries()) {
-				const value = params[index];
-				pathParams.set(key, String(value));
+				if (index >= params.length || params[index] === undefined) {
+					continue;
+				}
+				pathParams.set(key, String(params[index]));
 			}
 		} else {
 			for (const [key, value] of Object.entries(params)) {
+				if (value === undefined) {
+					continue;
+				}
 				pathParams.set(`:${key}`, String(value));
 			}
 		}
