@@ -201,7 +201,7 @@ export type BetterFetch<
 	F extends S extends Schema ? S["schema"][K] : unknown = S extends Schema
 		? S["schema"][K]
 		: unknown,
-	O extends Omit<BetterFetchOption, "params"> = Omit<
+	const O extends Omit<BetterFetchOption, "params"> = Omit<
 		BetterFetchOption<any, any, any, Res>,
 		"params"
 	>,

@@ -609,6 +609,23 @@ describe("create-fetch-type-test", () => {
 		expectTypeOf(res).toMatchTypeOf<{ message: string }>();
 	});
 
+	it("preserves the request throw option with a schema and plugins", async () => {
+		const client = createFetch({
+			baseURL: "https://example.com",
+			schema: createSchema(schema),
+			plugins: [{ id: "test", name: "Test" }],
+			customFetchImpl: async () => Response.json({ message: "ok" }),
+		});
+
+		const result = await client("/", { throw: true });
+		expectTypeOf(result).toEqualTypeOf<{ message: string }>();
+
+		const wrapped = await client("/", { throw: false });
+		expectTypeOf(wrapped).toEqualTypeOf<
+			BetterFetchResponse<{ message: string }>
+		>();
+	});
+
 	it("should return unknown if no output is defined", () => {
 		const res = $fetch("/");
 		expectTypeOf(res).toMatchTypeOf<Promise<BetterFetchResponse<unknown>>>();
