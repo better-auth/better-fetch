@@ -6,11 +6,15 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: release
+  queue: max
+
 jobs:
   release:
     permissions:
       contents: write
       id-token: write
-    uses: better-auth/shared-workflows/.github/workflows/release-bumpp-library.yml@93cb569f835297529614ed443414b4a372d2dd7b
+    uses: better-auth/shared-workflows/.github/workflows/release-bumpp-library.yml@6298e02485e904f342fc2a35558d1760bf94be5e
     with:
       version-file: packages/better-fetch/package.json
